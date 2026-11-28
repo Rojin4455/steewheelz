@@ -2,6 +2,9 @@ import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useAsync } from '../hooks/useAsync'
+import { useSeo } from '../hooks/useSeo'
+import { useContent } from '../content/store'
+import { SITE } from '../config/site'
 import { getCategories, getProducts } from '../services/catalog'
 import ProductGrid, { ProductGridSkeleton } from '../components/ProductGrid'
 import Breadcrumbs from '../components/Breadcrumbs'
@@ -37,6 +40,8 @@ export default function Shop() {
   }
 
   const title = current?.name ?? (filter === 'new' ? 'New arrivals' : 'The collection')
+  const seo = useContent('seo')
+  useSeo(current ? `${current.name} — ${SITE.name}` : seo.shopTitle, current?.description || seo.shopDescription)
   const intro =
     current?.description ??
     (filter === 'new'

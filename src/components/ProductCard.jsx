@@ -3,9 +3,12 @@ import { ArrowUpRight } from 'lucide-react'
 import Price from './Price'
 import WhatsAppIcon from './WhatsAppIcon'
 import { productWhatsappLink } from '../lib/whatsapp'
+import { useContent } from '../content/store'
+import { logEnquiry } from '../lib/enquiries'
 import './ProductCard.css'
 
 export default function ProductCard({ product, categoryName }) {
+  useContent('settings') // re-render when the WhatsApp number/greeting changes
   const { slug, name, price, compareAtPrice, badge, images, shortDescription, specs, availability } = product
   const url = `/product/${slug}`
   const hover = images[1] ?? images[0]
@@ -42,6 +45,7 @@ export default function ProductCard({ product, categoryName }) {
             target="_blank"
             rel="noopener noreferrer"
             className="pcard__wa"
+            onClick={() => logEnquiry({ product, intent: 'buy' })}
             aria-label={`Enquire about ${name} on WhatsApp`}
             title="Enquire on WhatsApp"
           >

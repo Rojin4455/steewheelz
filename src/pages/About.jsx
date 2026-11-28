@@ -1,18 +1,17 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { useAsync } from '../hooks/useAsync'
+import { useSeo } from '../hooks/useSeo'
+import { useContent } from '../content/store'
 import { getProducts } from '../services/catalog'
 import Reveal from '../components/Reveal'
 import CustomCommission from '../components/CustomCommission'
 import './About.css'
 
-const VALUES = [
-  { k: 'Patience', v: 'A single diorama can take three weeks. We never rush the details that make it feel real.' },
-  { k: 'Honesty', v: 'What you see in the photos is what we build — and we’ll send progress shots along the way.' },
-  { k: 'Play', v: 'These are collectibles, but they should still make you smile like you did at eight years old.' },
-]
-
 export default function About() {
+  const c = useContent('about_page')
+  const seo = useContent('seo')
+  useSeo(seo.aboutTitle, seo.aboutDescription)
   const { data: products } = useAsync(() => getProducts({ filter: 'featured' }), [])
   const pics = (products ?? []).slice(0, 3)
   return (
@@ -20,28 +19,27 @@ export default function About() {
       <section className="about-hero grain">
         <div className="container about-hero__inner">
           <Reveal>
-            <span className="eyebrow">Our story</span>
+            <span className="eyebrow">{c.eyebrow}</span>
             <h1>
-              We build the places
-              <br />
-              <em>your cars call home.</em>
+              {c.title}
+              {c.titleAccent && (
+                <>
+                  <br />
+                  <em>{c.titleAccent}</em>
+                </>
+              )}
             </h1>
           </Reveal>
           <Reveal delay={120} className="about-hero__lead">
-            <p>
-              Steewheelz began on a kitchen table with a box of diecast cars and nowhere to park them. A cardboard garage
-              became a foam-board fuel station, then a drive-thru, then a whole street.
-            </p>
-            <p>
-              Today we design and hand-build miniature dioramas for collectors, gift-givers and businesses who want a
-              tiny, perfect version of a place that matters.
-            </p>
+            {c.paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </Reveal>
         </div>
         <div className="container about-strip">
           {pics.map((p, i) => (
             <Reveal key={p.id} delay={i * 120} className="about-strip__item">
-              <img src={p.images[i % 2 ? 1 : 3].src} alt={p.name} loading="lazy" />
+              <img src={(p.images[i % 2 ? 1 : 3] ?? p.images[0]).src} alt={p.name} loading="lazy" />
             </Reveal>
           ))}
         </div>
@@ -49,15 +47,15 @@ export default function About() {
 
       <section className="section container about-values">
         <Reveal className="about-values__intro">
-          <span className="eyebrow">What we believe</span>
-          <h2>Three rules on the workbench.</h2>
+          <span className="eyebrow">{c.valuesEyebrow}</span>
+          <h2>{c.valuesTitle}</h2>
         </Reveal>
         <div className="about-values__list">
-          {VALUES.map((v, i) => (
-            <Reveal key={v.k} delay={i * 100} className="value">
-              <span className="value__num">0{i + 1}</span>
-              <h3>{v.k}</h3>
-              <p>{v.v}</p>
+          {c.values.map((v, i) => (
+            <Reveal key={i} delay={i * 100} className="value">
+              <span className="value__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
             </Reveal>
           ))}
         </div>
@@ -66,9 +64,9 @@ export default function About() {
       <CustomCommission />
 
       <section className="section--tight container about-end">
-        <h2>Ready to start your collection?</h2>
+        <h2>{c.endTitle}</h2>
         <Link to="/shop" className="btn btn--sun btn--lg">
-          <span>Shop the collection</span>
+          <span>{c.endCta}</span>
           <ArrowRight className="arrow" />
         </Link>
       </section>

@@ -75,3 +75,50 @@ Three logo variations cut from the original mascot logo. All are in `public/bran
 - Paths live in `src/config/brand.js`. The components are in `src/components/Logo.jsx`: `LogoLockup` (nav), `Emblem`, `Wordmark` and `FullLogo`.
 - Favicons: `public/favicon-32.png`, `favicon-48.png`, `apple-touch-icon.png` and `icon-512.png`.
 - Intro animation: `src/components/BrandIntro.jsx`. It plays once per browser session and is skipped entirely when the visitor has reduced motion turned on. To replay it, clear the `sw_intro_seen` key in sessionStorage.
+
+## Backend (Supabase)
+
+The storefront reads from Supabase when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set; otherwise it falls back to the static data in `src/data/` and the default copy in `src/content/schema.js`.
+
+| Piece | Location |
+| --- | --- |
+| Migrations (schema, RLS, storage, CMS, activity log) | `supabase/migrations/` — apply in filename order |
+| Catalogue seed (generated from `src/data/`) | `supabase/seed.sql` — regenerate with `npm run seed:generate` |
+| Storefront data (lightweight PostgREST client) | `src/services/catalog.js`, `src/services/supabaseClient.js` |
+| Editable copy & settings (schema + defaults) | `src/content/schema.js`, read via `useContent(key)` from `src/content/store.js` |
+| Admin data service (auth, CRUD, storage) | `src/services/admin.js` (full supabase-js, admin chunk only) |
+| Admin panel (`/admin`, code-split) | `src/admin/` |
+| WhatsApp click logging | `src/lib/enquiries.js` |
+
+**Tables:** `categories`, `products`, `product_images`, `faqs`, `site_content`, `enquiries`, `activity_log`, `admins`.
+**Security:** visitors can read published catalogue rows, FAQs and site content, and insert enquiries. Every write requires a row in `admins` (checked by `public.is_admin()`). Activity is logged by database triggers.
+**Storage:** public bucket `product-images` (5 MB, jpeg/png/webp/avif), admin-only writes. Uploads are resized to ≤1800px WebP in the browser first.
+
+### What the admin manages
+
+| Admin page | Website |
+| --- | --- |
+| Products (bulk publish/feature/delete, duplicate, drag order, photos, SEO) | Shop, product pages, home hero/featured/new arrivals |
+| Categories (drag order, cover image, visibility) | Home collections, menu, shop filters, footer |
+| Pages & sections | Every heading, paragraph, list and button label on Home, Our story, Custom builds, product pages, commission panel, footer |
+| FAQs | Custom builds FAQ |
+| Contact & social | WhatsApp number & greeting, email, location, Instagram/YouTube, footer description |
+| SEO | Page titles & meta descriptions (products have their own) |
+| Enquiries | Log of WhatsApp button taps with status & notes |
+| Activity log | Audit trail of admin changes |
+
+Storefront data is cached per page load and refreshed after 60 s, so admin edits appear on the next page load or navigation.
+
+### Setup
+
+1. Fill `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (and locally `SUPABASE_DB_URL`) in `.env`.
+2. Apply migrations in order, then the seed:
+   `for f in supabase/migrations/*.sql supabase/seed.sql; do psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$f"; done`
+3. Authentication → Users → **Add user** for each admin, then:
+   ```sql
+   insert into public.admins (user_id) values ('<user-uuid>');
+   ```
+4. Sign in at `/admin`. Password resets are sent by Supabase Auth — add your site URL under Authentication → URL Configuration.
+5. In your hosting provider add only the two `VITE_SUPABASE_*` variables, then redeploy.
+
+Never put the `service_role` key or `SUPABASE_DB_URL` in hosting env vars — every `VITE_*` value is shipped to the browser, and the DB URL grants full access.

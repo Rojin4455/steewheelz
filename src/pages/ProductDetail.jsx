@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Check, Copy, Hammer, ShieldCheck, Truck, MessageCircleQuestion, ArrowRight } from 'lucide-react'
+import { Check, Copy, MessageCircleQuestion, ArrowRight } from 'lucide-react'
 import { useAsync } from '../hooks/useAsync'
+import { useSeo } from '../hooks/useSeo'
+import { useContent } from '../content/store'
+import Icon from '../components/Icon'
 import { getCategoryBySlug, getProductBySlug, getRelatedProducts } from '../services/catalog'
 import Gallery from '../components/Gallery'
 import Breadcrumbs from '../components/Breadcrumbs'
@@ -21,12 +24,11 @@ export default function ProductDetail() {
   const [tab, setTab] = useState('details')
   const [copied, setCopied] = useState(false)
 
-  useEffect(() => {
-    if (product) document.title = `${product.name} — ${SITE.name}`
-    return () => {
-      document.title = `${SITE.name} — Handcrafted Miniature Dioramas`
-    }
-  }, [product])
+  const c = useContent('product_page')
+  useSeo(
+    product && (product.seoTitle || `${product.name} — ${SITE.name}`),
+    product && (product.seoDescription || product.shortDescription),
+  )
 
   if (loading && !product) return <div className="container pdp-loading skeleton" />
   if (!product) return <NotFound />
@@ -91,18 +93,18 @@ export default function ProductDetail() {
               </ul>
 
               <div className="pdp__quick">
-                <div>
-                  <span>Scale</span>
-                  <strong>{product.specs.Scale}</strong>
-                </div>
-                <div>
-                  <span>Size</span>
-                  <strong>{product.specs.Dimensions}</strong>
-                </div>
-                <div>
-                  <span>Lighting</span>
-                  <strong>{product.specs.Lighting?.split(' ')[0]}</strong>
-                </div>
+                {[
+                  ['Scale', product.specs.Scale],
+                  ['Size', product.specs.Dimensions],
+                  ['Lighting', product.specs.Lighting?.split(' ')[0]],
+                ]
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => (
+                    <div key={k}>
+                      <span>{k}</span>
+                      <strong>{v}</strong>
+                    </div>
+                  ))}
               </div>
 
               <div className="pdp__ctas">
@@ -119,30 +121,19 @@ export default function ProductDetail() {
                   </button>
                 </div>
                 <p className="pdp__note">
-                  <MessageCircleQuestion size={16} /> Tapping “Buy now” opens WhatsApp with this model’s details
-                  pre-filled — we’ll confirm availability, delivery and payment there.
+                  <MessageCircleQuestion size={16} /> {c.buyNote}
                 </p>
               </div>
 
               <ul className="pdp__trust">
-                <li>
-                  <Hammer size={18} />
-                  <span>
-                    <strong>Hand-built</strong> in our workshop
-                  </span>
-                </li>
-                <li>
-                  <ShieldCheck size={18} />
-                  <span>
-                    <strong>Foam-lined</strong> protective packing
-                  </span>
-                </li>
-                <li>
-                  <Truck size={18} />
-                  <span>
-                    <strong>Insured</strong> pan-India delivery
-                  </span>
-                </li>
+                {c.trust.map((t, i) => (
+                  <li key={i}>
+                    <Icon name={t.icon} size={18} />
+                    <span>
+                      <strong>{t.strong}</strong> {t.text}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -189,27 +180,16 @@ export default function ProductDetail() {
           )}
           {tab === 'care' && (
             <div className="care">
-              <div>
-                <h3>Shipping</h3>
-                <p>
-                  Every diorama is packed in a custom foam-lined box and shipped with tracking and insurance across India.
-                  In-stock pieces dispatch within 2–3 working days; made-to-order pieces ship once complete.
-                </p>
-              </div>
-              <div>
-                <h3>Care</h3>
-                <p>
-                  Display away from direct sunlight and moisture. Dust gently with a soft make-up brush or a can of
-                  compressed air. Handle by the plinth, never the building.
-                </p>
-              </div>
-              <div>
-                <h3>Payment</h3>
-                <p>
-                  No checkout, no sign-up. Orders are confirmed personally over WhatsApp, where we’ll share payment
-                  options and an exact delivery date.
-                </p>
-              </div>
+              {[
+                ['Shipping', c.shipping],
+                ['Care', c.care],
+                ['Payment', c.payment],
+              ].map(([h, text]) => (
+                <div key={h}>
+                  <h3>{h}</h3>
+                  <p>{text}</p>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -219,8 +199,8 @@ export default function ProductDetail() {
         <section className="section--tight pdp-related">
           <div className="container">
             <SectionHeading
-              eyebrow="Complete the street"
-              title="You might also like"
+              eyebrow={c.relatedEyebrow}
+              title={c.relatedTitle}
               action={
                 <Link to="/shop" className="link-underline">
                   Shop all <ArrowRight />

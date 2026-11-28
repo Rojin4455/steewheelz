@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { whatsappLink } from '../lib/whatsapp'
+import { useContent } from '../content/store'
+import { logEnquiry } from '../lib/enquiries'
 import WhatsAppIcon from './WhatsAppIcon'
 import './FloatingWhatsApp.css'
 
 export default function FloatingWhatsApp() {
+  useContent('settings') // re-render when the WhatsApp number/greeting changes
   const [show, setShow] = useState(false)
   useEffect(() => {
     const onScroll = () => setShow(window.scrollY > 400)
@@ -13,7 +16,7 @@ export default function FloatingWhatsApp() {
   }, [])
   return (
     <a
-      href={whatsappLink()}
+      href={whatsappLink()} onClick={() => logEnquiry()}
       target="_blank"
       rel="noopener noreferrer"
       className={`fab-wa ${show ? 'is-visible' : ''}`}

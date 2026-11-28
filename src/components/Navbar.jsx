@@ -5,11 +5,14 @@ import { ChevronDown, Menu, Search, X, ArrowRight } from 'lucide-react'
 import { useAsync } from '../hooks/useAsync'
 import { getCategories } from '../services/catalog'
 import { whatsappLink } from '../lib/whatsapp'
+import { useContent } from '../content/store'
+import { logEnquiry } from '../lib/enquiries'
 import WhatsAppIcon from './WhatsAppIcon'
 import SearchOverlay from './SearchOverlay'
 import './Navbar.css'
 
 export default function Navbar() {
+  useContent('settings') // re-render when the WhatsApp number/greeting changes
   const { pathname } = useLocation()
   const { data: categories = [] } = useAsync(getCategories, [])
   const [scrolled, setScrolled] = useState(false)
@@ -86,7 +89,7 @@ export default function Navbar() {
             <button className="nav__icon" aria-label="Search" onClick={() => setSearch(true)}>
               <Search size={20} />
             </button>
-            <a className="btn btn--sm btn--sun nav__cta" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn--sm btn--sun nav__cta" href={whatsappLink()} onClick={() => logEnquiry()} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon size={17} />
               <span>Chat with us</span>
             </a>
@@ -111,7 +114,7 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
-        <a className="btn btn--wa btn--block" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+        <a className="btn btn--wa btn--block" href={whatsappLink()} onClick={() => logEnquiry()} target="_blank" rel="noopener noreferrer">
           <WhatsAppIcon /> <span>Chat on WhatsApp</span>
         </a>
       </div>

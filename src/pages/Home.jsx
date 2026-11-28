@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowLeft, Hammer, PackageCheck, Truck, Gift, Sparkles, Ruler, Paintbrush, Lightbulb, Scissors, Gem } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Hammer, Sparkles } from 'lucide-react'
 import { useAsync } from '../hooks/useAsync'
 import { useReveal } from '../hooks/useReveal'
+import { useSeo } from '../hooks/useSeo'
+import { useContent } from '../content/store'
+import Icon from '../components/Icon'
 import { getCategories, getProducts } from '../services/catalog'
 import { formatPrice } from '../lib/format'
 import Reveal from '../components/Reveal'
@@ -21,8 +24,16 @@ export default function Home() {
   const { data: categories } = useAsync(getCategories, [])
   const { data: all } = useAsync(() => getProducts(), [])
 
+  const seo = useContent('seo')
+  const t = useContent('home_sections')
+  const spot = useContent('home_spotlight')
+  useSeo(seo.homeTitle, seo.homeDescription)
+
   const catName = Object.fromEntries((categories ?? []).map((c) => [c.slug, c.name]))
-  const spotlight = all?.find((p) => p.badge === 'Limited') ?? all?.[0]
+  const spotlight =
+    (spot.productSlug && all?.find((p) => p.slug === spot.productSlug)) ||
+    all?.find((p) => p.badge === 'Limited') ||
+    all?.[0]
 
   return (
     <>
@@ -32,16 +43,12 @@ export default function Home() {
       <section className="section">
         <div className="container">
           <SectionHeading
-            eyebrow="Shop by collection"
-            title={
-              <>
-                Pick a street. <span className="display-italic">We’ll build the town.</span>
-              </>
-            }
-            subtitle="Every collection is designed at collector scale, so each piece sits perfectly alongside the next."
+            eyebrow={t.collections_eyebrow}
+            title={<Accent text={t.collections_title} accent={t.collections_titleAccent} />}
+            subtitle={t.collections_subtitle}
             action={
               <Link to="/shop" className="link-underline">
-                Browse everything <ArrowRight />
+                {t.collections_link} <ArrowRight />
               </Link>
             }
           />
@@ -59,12 +66,12 @@ export default function Home() {
       <section className="section home-featured">
         <div className="container">
           <SectionHeading
-            eyebrow="Collector favourites"
-            title="The pieces everyone asks about"
-            subtitle="Our most-requested builds — each one cut, assembled, painted and weathered by hand in our workshop."
+            eyebrow={t.featured_eyebrow}
+            title={t.featured_title}
+            subtitle={t.featured_subtitle}
             action={
               <Link to="/shop" className="link-underline">
-                View all miniatures <ArrowRight />
+                {t.featured_link} <ArrowRight />
               </Link>
             }
           />
@@ -76,12 +83,12 @@ export default function Home() {
       <Story images={(all ?? []).slice(0, 12)} />
 
       {/* Spotlight */}
-      {spotlight && <Spotlight product={spotlight} categoryName={catName[spotlight.category]} />}
+      {spotlight && <Spotlight product={spotlight} categoryName={catName[spotlight.category]} copy={spot} />}
 
       {/* New arrivals carousel */}
       <section className="section">
         <div className="container">
-          <NewArrivals products={fresh ?? []} catName={catName} />
+          <NewArrivals products={fresh ?? []} catName={catName} copy={t} />
         </div>
       </section>
 
@@ -94,7 +101,17 @@ export default function Home() {
 
 /* ------------------------------------------------------------------ */
 
+/** Heading with an optional italic accent (both admin-editable). */
+function Accent({ text, accent }) {
+  return (
+    <>
+      {text} {accent && <span className="display-italic">{accent}</span>}
+    </>
+  )
+}
+
 function Hero({ products }) {
+  const c = useContent('home_hero')
   const [active, setActive] = useState(0)
   useEffect(() => {
     if (!products.length) return
@@ -109,39 +126,34 @@ function Hero({ products }) {
       <div className="container hero__inner">
         <div className="hero__copy">
           <span className="hero__eyebrow">
-            <Sparkles size={14} /> Handcrafted miniature dioramas
+            <Sparkles size={14} /> {c.eyebrow}
           </span>
           <h1 className="hero__title">
-            Little worlds,
-            <br />
-            <em>built by hand.</em>
+            {c.title}
+            {c.titleAccent && (
+              <>
+                <br />
+                <em>{c.titleAccent}</em>
+              </>
+            )}
           </h1>
-          <p className="hero__lead">
-            Scale-model fuel stations, drive-thrus, garages and storefronts — designed, built and weathered piece by
-            piece for collectors who notice the details.
-          </p>
+          <p className="hero__lead">{c.lead}</p>
           <div className="hero__ctas">
             <Link to="/shop" className="btn btn--sun btn--lg">
-              <span>Explore the collection</span>
+              <span>{c.primaryCta}</span>
               <ArrowRight className="arrow" />
             </Link>
-            <WhatsAppButton variant="ghost-light" size="lg" message="Hi Steewheelz! I'd like to discuss a custom diorama.">
-              Commission a build
+            <WhatsAppButton variant="ghost" size="lg" kind="custom" message={c.secondaryMessage}>
+              {c.secondaryCta}
             </WhatsAppButton>
           </div>
           <dl className="hero__stats">
-            <div>
-              <dt>1:64</dt>
-              <dd>Collector scale</dd>
-            </div>
-            <div>
-              <dt>100%</dt>
-              <dd>Hand-built</dd>
-            </div>
-            <div>
-              <dt>Pan-India</dt>
-              <dd>Insured shipping</dd>
-            </div>
+            {c.stats.map((st, i) => (
+              <div key={i}>
+                <dt>{st.value}</dt>
+                <dd>{st.label}</dd>
+              </div>
+            ))}
           </dl>
         </div>
 
@@ -186,7 +198,7 @@ function Hero({ products }) {
           </div>
 
           <div className="hero__chip">
-            <Hammer size={15} /> Made to be collected
+            <Hammer size={15} /> {c.chip}
           </div>
 
           <div className="hero__dots" role="tablist" aria-label="Featured models">
@@ -208,24 +220,18 @@ function Hero({ products }) {
   )
 }
 
-const CRAFT = [
-  { icon: Scissors, title: 'Hand-cut', text: 'Foam board & styrene, cut piece by piece' },
-  { icon: Paintbrush, title: 'Hand-painted', text: 'Signage, weathering & road markings' },
-  { icon: Gem, title: 'Heirloom plinth', text: 'Walnut-stained base with brass plaque' },
-  { icon: Lightbulb, title: 'LED-ready', text: 'Optional warm lighting, USB powered' },
-]
-
 const RULER_MARKS = [0, 6, 12, 18, 24, 30, 36]
 
 function CraftRuler() {
   const [ref, visible] = useReveal({ threshold: 0.4 })
+  const { items } = useContent('home_craft')
   return (
     <div ref={ref} className={`container craft ${visible ? 'is-visible' : ''}`}>
       <ul className="craft__items">
-        {CRAFT.map((c, i) => (
-          <li key={c.title} style={{ '--i': i }}>
+        {items.map((c, i) => (
+          <li key={i} style={{ '--i': i }}>
             <span className="craft__icon">
-              <c.icon size={18} strokeWidth={1.75} />
+              <Icon name={c.icon} size={18} strokeWidth={1.75} />
             </span>
             <div>
               <strong>{c.title}</strong>
@@ -254,12 +260,7 @@ function CraftRuler() {
 }
 
 function Story({ images }) {
-  const steps = [
-    { icon: Ruler, title: 'Designed to scale', text: 'Every façade is drawn up at true 1:64 so your diecast cars fit perfectly.' },
-    { icon: Hammer, title: 'Built by hand', text: 'Cut from foam board and styrene, then assembled piece by tiny piece.' },
-    { icon: Paintbrush, title: 'Painted & weathered', text: 'Hand-painted signage, oil stains, dusty kerbs — the details that make it real.' },
-    { icon: Lightbulb, title: 'Lit & finished', text: 'Optional LED lighting, mounted on a walnut plinth with a brass name plaque.' },
-  ]
+  const c = useContent('home_story')
   const a = images[3]
   const b = images[6]
   return (
@@ -267,31 +268,23 @@ function Story({ images }) {
       <div className="container story__inner">
         <Reveal className="story__media">
           {a && <img className="story__img story__img--a" src={a.images[0].src} alt={a.name} loading="lazy" />}
-          {b && <img className="story__img story__img--b" src={b.images[1].src} alt={b.name} loading="lazy" />}
+          {b && <img className="story__img story__img--b" src={(b.images[1] ?? b.images[0]).src} alt={b.name} loading="lazy" />}
           <div className="story__stamp">
             <Emblem size={96} loading="lazy" />
           </div>
         </Reveal>
 
         <div className="story__copy">
-          <SectionHeading
-            eyebrow="The Steewheelz workshop"
-            title={
-              <>
-                Small scale. <span className="display-italic">Serious craft.</span>
-              </>
-            }
-            subtitle="Steewheelz started with a shelf of diecast cars that deserved somewhere to park. Today every diorama still leaves our bench the same way — one at a time, made by hand."
-          />
+          <SectionHeading eyebrow={c.eyebrow} title={<Accent text={c.title} accent={c.titleAccent} />} subtitle={c.subtitle} />
           <ol className="steps">
-            {steps.map((s, i) => (
-              <Reveal as="li" key={s.title} delay={i * 90} className="steps__item">
+            {c.steps.map((s, i) => (
+              <Reveal as="li" key={i} delay={i * 90} className="steps__item">
                 <span className="steps__icon">
-                  <s.icon size={20} />
+                  <Icon name={s.icon} size={20} />
                 </span>
                 <div>
                   <h3>
-                    <span>0{i + 1}</span> {s.title}
+                    <span>{String(i + 1).padStart(2, '0')}</span> {s.title}
                   </h3>
                   <p>{s.text}</p>
                 </div>
@@ -299,7 +292,7 @@ function Story({ images }) {
             ))}
           </ol>
           <Link to="/about" className="link-underline">
-            Read our story <ArrowRight />
+            {c.link} <ArrowRight />
           </Link>
         </div>
       </div>
@@ -307,19 +300,19 @@ function Story({ images }) {
   )
 }
 
-function Spotlight({ product, categoryName }) {
+function Spotlight({ product, categoryName, copy }) {
   const specs = Object.entries(product.specs).slice(0, 4)
   return (
     <section className="spotlight grain">
       <div className="container spotlight__inner">
         <Reveal className="spotlight__media">
-          <img src={product.images[1].src} alt={`${product.name} at night`} loading="lazy" />
-          <span className="spotlight__ribbon">{product.specs.Edition ?? 'Limited edition'}</span>
+          <img src={(product.images[1] ?? product.images[0]).src} alt={product.name} loading="lazy" />
+          <span className="spotlight__ribbon">{product.specs.Edition ?? copy.ribbon}</span>
         </Reveal>
         <Reveal className="spotlight__copy" delay={120}>
           <span className="eyebrow">Spotlight · {categoryName}</span>
           <h2>{product.name}</h2>
-          <p>{product.description[0]}</p>
+          <p>{product.description[0] ?? product.shortDescription}</p>
           <dl className="spotlight__specs">
             {specs.map(([k, v]) => (
               <div key={k}>
@@ -331,7 +324,7 @@ function Spotlight({ product, categoryName }) {
           <div className="spotlight__price">{formatPrice(product.price)}</div>
           <div className="spotlight__ctas">
             <WhatsAppButton product={product} size="lg">
-              Reserve on WhatsApp
+              {copy.cta}
             </WhatsAppButton>
             <Link to={`/product/${product.slug}`} className="btn btn--ghost-light btn--lg">
               <span>View details</span>
@@ -344,7 +337,7 @@ function Spotlight({ product, categoryName }) {
   )
 }
 
-function NewArrivals({ products, catName }) {
+function NewArrivals({ products, catName, copy }) {
   const track = useRef(null)
   const scroll = (d) => {
     const el = track.current
@@ -354,9 +347,9 @@ function NewArrivals({ products, catName }) {
   return (
     <>
       <SectionHeading
-        eyebrow="Fresh off the bench"
-        title="New arrivals"
-        subtitle="The latest additions to the Steewheelz collection."
+        eyebrow={copy.new_eyebrow}
+        title={copy.new_title}
+        subtitle={copy.new_subtitle}
         action={
           <div className="carousel-nav">
             <button onClick={() => scroll(-1)} aria-label="Scroll left">
@@ -384,19 +377,14 @@ function NewArrivals({ products, catName }) {
 }
 
 function Promises() {
-  const items = [
-    { icon: Hammer, title: 'Hand-built', text: 'No mass production. Every model is assembled by hand.' },
-    { icon: PackageCheck, title: 'Packed with care', text: 'Custom foam-lined boxes keep every tiny part safe.' },
-    { icon: Truck, title: 'Ships India-wide', text: 'Tracked, insured delivery to your door.' },
-    { icon: Gift, title: 'Gift-ready', text: 'Add a handwritten note — we’ll wrap it beautifully.' },
-  ]
+  const { items } = useContent('home_promises')
   return (
     <section className="promises">
       <div className="container promises__grid">
         {items.map((it, i) => (
-          <Reveal key={it.title} delay={i * 80} className="promise">
+          <Reveal key={i} delay={i * 80} className="promise">
             <span className="promise__icon">
-              <it.icon size={22} />
+              <Icon name={it.icon} size={22} />
             </span>
             <div>
               <h3>{it.title}</h3>

@@ -1,14 +1,23 @@
+import { PostgrestClient } from '@supabase/postgrest-js'
+
 /**
- * Future Supabase integration point (not active).
+ * Public (storefront) database client.
  *
- * 1. npm install @supabase/supabase-js
- * 2. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env
- * 3. Uncomment below and swap the function bodies in ./catalog.js
+ * The storefront only reads catalogue/content rows and logs enquiries, so it
+ * uses the lightweight PostgREST client (~25 KB) instead of the full
+ * supabase-js bundle. The admin panel — code-split — uses the full client
+ * with auth and storage (see ./supabaseAdmin.js).
  *
- * import { createClient } from '@supabase/supabase-js'
- * export const supabase = createClient(
- *   import.meta.env.VITE_SUPABASE_URL,
- *   import.meta.env.VITE_SUPABASE_ANON_KEY,
- * )
+ * Created only when both env vars are set; without them the site runs on
+ * the static data in src/data/ and src/content/schema.js.
  */
-export const supabase = null
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '')
+export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export const isSupabaseEnabled = Boolean(SUPABASE_URL && SUPABASE_KEY)
+
+export const supabase = isSupabaseEnabled
+  ? new PostgrestClient(`${SUPABASE_URL}/rest/v1`, { headers: { apikey: SUPABASE_KEY } })
+  : null
+
+export const IMAGE_BUCKET = 'product-images'

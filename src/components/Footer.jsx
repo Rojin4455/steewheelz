@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { Mail, MapPin, ArrowUpRight } from 'lucide-react'
 import { SITE } from '../config/site'
 import { whatsappLink } from '../lib/whatsapp'
+import { logEnquiry } from '../lib/enquiries'
 import { useAsync } from '../hooks/useAsync'
+import { useContent } from '../content/store'
 import { getCategories } from '../services/catalog'
 import WhatsAppIcon from './WhatsAppIcon'
 import './Footer.css'
@@ -25,30 +27,36 @@ const Youtube = ({ size = 18 }) => (
 export default function Footer() {
   const { data: categories } = useAsync(getCategories, [])
   const year = new Date().getFullYear()
+  const site = useContent('settings')
+  const c = useContent('footer')
   return (
     <footer className="footer grain">
       <div className="container">
         <div className="footer__cta">
           <h2>
-            Let’s build your <em>little world.</em>
+            {c.ctaTitle} {c.ctaAccent && <em>{c.ctaAccent}</em>}
           </h2>
-          <a className="btn btn--sun btn--lg" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon /> <span>Start a conversation</span>
+          <a className="btn btn--sun btn--lg" href={whatsappLink()} onClick={() => logEnquiry()} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon /> <span>{c.ctaButton}</span>
           </a>
         </div>
 
         <div className="footer__grid">
           <div className="footer__brand">
             <FullLogo width={150} className="footer__logo" loading="lazy" />
-            <p>{SITE.description}</p>
+            <p>{site.description}</p>
             <div className="footer__social">
-              <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                <Instagram size={18} />
-              </a>
-              <a href={SITE.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                <Youtube size={18} />
-              </a>
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              {site.instagram && (
+                <a href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                  <Instagram size={18} />
+                </a>
+              )}
+              {site.youtube && (
+                <a href={site.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                  <Youtube size={18} />
+                </a>
+              )}
+              <a href={whatsappLink()} onClick={() => logEnquiry()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
                 <WhatsAppIcon size={18} />
               </a>
             </div>
@@ -73,21 +81,27 @@ export default function Footer() {
 
           <div className="footer__col">
             <h4>Get in touch</h4>
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+            <a href={whatsappLink()} onClick={() => logEnquiry()} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon size={15} /> WhatsApp us <ArrowUpRight size={14} />
             </a>
-            <a href={`mailto:${SITE.email}`}>
-              <Mail size={15} /> {SITE.email}
-            </a>
-            <span>
-              <MapPin size={15} /> {SITE.location}
-            </span>
+            {site.email && (
+              <a href={`mailto:${site.email}`}>
+                <Mail size={15} /> {site.email}
+              </a>
+            )}
+            {site.location && (
+              <span>
+                <MapPin size={15} /> {site.location}
+              </span>
+            )}
           </div>
         </div>
 
         <div className="footer__bottom">
-          <span>© {year} {SITE.name}. Handcrafted with tiny tools & big patience.</span>
-          <span>All models are hand-built and may vary slightly from photos.</span>
+          <span>
+            © {year} {SITE.name}. {c.copyright}
+          </span>
+          <span>{c.disclaimer}</span>
         </div>
       </div>
       <div className="footer__wordmark" aria-hidden="true">

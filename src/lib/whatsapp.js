@@ -1,10 +1,11 @@
 import { SITE } from '../config/site'
+import { getContent } from '../content/store'
 import { formatPrice } from './format'
 
-const base = () => `https://wa.me/${SITE.whatsappNumber}`
+const base = () => `https://wa.me/${(getContent('settings').whatsappNumber || '').replace(/\D/g, '')}`
 
 /** Generic enquiry link (no product). */
-export function whatsappLink(message = SITE.whatsappGreeting) {
+export function whatsappLink(message = getContent('settings').whatsappGreeting) {
   return `${base()}?text=${encodeURIComponent(message)}`
 }
 
