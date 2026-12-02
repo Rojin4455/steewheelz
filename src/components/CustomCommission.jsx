@@ -40,7 +40,7 @@ export default function CustomCommission() {
               </Reveal>
             ))}
           </ol>
-          <Emblem size={340} className="custom__mascot" loading="lazy" aria-hidden="true" />
+          <Emblem festive size={340} className="custom__mascot" loading="lazy" aria-hidden="true" />
         </div>
       </div>
     </section>

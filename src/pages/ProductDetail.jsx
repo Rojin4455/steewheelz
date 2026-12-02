@@ -21,7 +21,7 @@ export default function ProductDetail() {
   const { data: product, loading } = useAsync(() => getProductBySlug(slug), [slug])
   const { data: category } = useAsync(async () => (product ? getCategoryBySlug(product.category) : null), [product])
   const { data: related } = useAsync(async () => (product ? getRelatedProducts(product) : []), [product])
-  const [tab, setTab] = useState('details')
+  const [tab, setTab] = useState('specs')
   const [copied, setCopied] = useState(false)
 
   const c = useContent('product_page')
@@ -143,7 +143,6 @@ export default function ProductDetail() {
       <section className="container pdp-tabs">
         <div className="tabs" role="tablist">
           {[
-            ['details', 'The story'],
             ['specs', 'Specifications'],
             ['care', 'Shipping & care'],
           ].map(([k, label]) => (
@@ -154,29 +153,22 @@ export default function ProductDetail() {
         </div>
 
         <div className="tabs__panel" key={tab}>
-          {tab === 'details' && (
-            <div className="pdp-story">
-              <div>
-                {product.description.map((p, i) => (
-                  <p key={i}>{p}</p>
+          {tab === 'specs' && (
+            <div className="pdp-specs">
+              <dl className="specs">
+                {Object.entries(product.specs).map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
                 ))}
-              </div>
+                <div>
+                  <dt>Product code</dt>
+                  <dd>{product.sku}</dd>
+                </div>
+              </dl>
               <img src={product.images[2]?.src ?? product.cover} alt={`${product.name} close-up`} loading="lazy" />
             </div>
-          )}
-          {tab === 'specs' && (
-            <dl className="specs">
-              {Object.entries(product.specs).map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-              <div>
-                <dt>Product code</dt>
-                <dd>{product.sku}</dd>
-              </div>
-            </dl>
           )}
           {tab === 'care' && (
             <div className="care">

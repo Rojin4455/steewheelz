@@ -5,7 +5,7 @@ import './NotFound.css'
 export default function NotFound() {
   return (
     <section className="nf container">
-      <Emblem size={170} />
+      <Emblem festive size={170} />
       <span className="eyebrow">Error 404</span>
       <h1>
         This road <em>doesn’t exist</em> — yet.

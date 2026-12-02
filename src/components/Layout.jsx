@@ -4,6 +4,8 @@ import Navbar from './Navbar'
 import Footer from './Footer'
 import BrandIntro from './BrandIntro'
 import FloatingWhatsApp from './FloatingWhatsApp'
+import { isChristmasEdition } from '../config/season'
+import '../styles/christmas.css'
 
 export default function Layout() {
   const { pathname } = useLocation()
@@ -12,7 +14,7 @@ export default function Layout() {
   }, [pathname])
 
   return (
-    <>
+    <div className={isChristmasEdition ? 'christmas' : undefined}>
       <Navbar />
       <main>
         <Outlet />
@@ -20,6 +22,6 @@ export default function Layout() {
       <Footer />
       <FloatingWhatsApp />
       <BrandIntro />
-    </>
+    </div>
   )
 }

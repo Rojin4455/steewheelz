@@ -121,7 +121,7 @@ export default function Shop() {
           <ProductGrid products={products} />
         ) : (
           <div className="empty">
-            <Emblem size={140} loading="lazy" />
+            <Emblem festive size={140} loading="lazy" />
             <h2>Nothing on this shelf… yet.</h2>
             <p>We couldn’t find a miniature matching your search. But we build custom pieces all the time.</p>
             <div className="empty__ctas">

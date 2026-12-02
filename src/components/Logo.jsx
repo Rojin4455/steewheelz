@@ -1,16 +1,16 @@
-import { BRAND } from '../config/brand'
+import { BRAND, storefrontBrand } from '../config/brand'
 import './Logo.css'
 
 /** Mascot emblem only (no lettering). `size` = rendered height in px. */
-export function Emblem({ size = 120, small = false, className = '', alt = '', ...rest }) {
-  const h = size
-  const w = Math.round(size * BRAND.ratio.emblem)
+export function Emblem({ size = 120, small = false, festive = false, className = '', alt = '', ...rest }) {
+  const assets = festive ? storefrontBrand : BRAND
+  const w = Math.round(size * assets.ratio.emblem)
   return (
     <img
       className={`brand-emblem ${className}`}
-      src={small ? BRAND.emblemSm : BRAND.emblem}
+      src={small ? assets.emblemSm : assets.emblem}
       width={w}
-      height={h}
+      height={size}
       alt={alt}
       draggable="false"
       {...rest}
@@ -18,13 +18,14 @@ export function Emblem({ size = 120, small = false, className = '', alt = '', ..
   )
 }
 
-/** Original script wordmark only. `height` = rendered height in px. */
-export function Wordmark({ height = 40, small = false, className = '', alt = BRAND.name, ...rest }) {
+/** Script wordmark only. `height` = rendered height in px. */
+export function Wordmark({ height = 40, small = false, festive = false, className = '', alt = BRAND.name, ...rest }) {
+  const assets = festive ? storefrontBrand : BRAND
   return (
     <img
       className={`brand-wordmark ${className}`}
-      src={small ? BRAND.wordmarkSm : BRAND.wordmark}
-      width={Math.round(height * BRAND.ratio.wordmark)}
+      src={small ? assets.wordmarkSm : assets.wordmark}
+      width={Math.round(height * assets.ratio.wordmark)}
       height={height}
       alt={alt}
       draggable="false"
@@ -33,14 +34,14 @@ export function Wordmark({ height = 40, small = false, className = '', alt = BRA
   )
 }
 
-/** Complete original logo (mascot + lettering). `width` in px. */
+/** Complete storefront logo (mascot + lettering). `width` in px. */
 export function FullLogo({ width = 200, className = '', alt = BRAND.name, ...rest }) {
   return (
     <img
       className={`brand-full ${className}`}
-      src={BRAND.full}
+      src={storefrontBrand.full}
       width={width}
-      height={Math.round(width / BRAND.ratio.full)}
+      height={Math.round(width / storefrontBrand.ratio.full)}
       alt={alt}
       draggable="false"
       {...rest}
@@ -52,8 +53,8 @@ export function FullLogo({ width = 200, className = '', alt = BRAND.name, ...res
 export default function LogoLockup({ className = '' }) {
   return (
     <span className={`lockup ${className}`}>
-      <Emblem size={52} small className="lockup__emblem" />
-      <Wordmark height={30} small className="lockup__word" alt="" />
+      <Emblem size={52} small festive className="lockup__emblem" />
+      <Wordmark height={30} small festive className="lockup__word" alt="" />
       <span className="sr-only">{BRAND.name}</span>
     </span>
   )

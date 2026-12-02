@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowLeft, Hammer, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Hammer, Pause, Play, Snowflake, Sparkles } from 'lucide-react'
 import { useAsync } from '../hooks/useAsync'
 import { useReveal } from '../hooks/useReveal'
 import { useSeo } from '../hooks/useSeo'
@@ -16,6 +16,8 @@ import CategoryCard from '../components/CategoryCard'
 import WhatsAppButton from '../components/WhatsAppButton'
 import CustomCommission from '../components/CustomCommission'
 import { Emblem, FullLogo } from '../components/Logo'
+import WinterLight from '../components/WinterLight'
+import { isChristmasEdition } from '../config/season'
 import './Home.css'
 
 export default function Home() {
@@ -113,20 +115,35 @@ function Accent({ text, accent }) {
 function Hero({ products }) {
   const c = useContent('home_hero')
   const [active, setActive] = useState(0)
+  const [snowEnabled, setSnowEnabled] = useState(true)
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const activeIndex = active % (products.length || 1)
+  const current = products[activeIndex]
+
   useEffect(() => {
-    if (!products.length) return
-    const t = setInterval(() => setActive((a) => (a + 1) % products.length), 5200)
-    return () => clearInterval(t)
-  }, [products.length])
-  const current = products[active]
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const stopOnReducedMotion = (event) => {
+      if (event.matches) setPlaying(false)
+    }
+    motion.addEventListener('change', stopOnReducedMotion)
+    return () => motion.removeEventListener('change', stopOnReducedMotion)
+  }, [])
+
+  useEffect(() => {
+    if (!playing || products.length < 2) return
+    const timer = setInterval(() => setActive((a) => (a + 1) % products.length), 5200)
+    return () => clearInterval(timer)
+  }, [playing, products.length])
 
   return (
     <section className="hero grain">
-      <div className="hero__glow" />
+      <div className="hero__glow" aria-hidden="true" />
+      {isChristmasEdition && <WinterLight snow hidden={!snowEnabled} />}
       <div className="container hero__inner">
         <div className="hero__copy">
           <span className="hero__eyebrow">
-            <Sparkles size={14} /> {c.eyebrow}
+            {isChristmasEdition ? <Snowflake size={15} /> : <Sparkles size={14} />}
+            {isChristmasEdition ? 'Christmas Edition' : c.eyebrow}
           </span>
           <h1 className="hero__title">
             {c.title}
@@ -171,8 +188,8 @@ function Hero({ products }) {
               <img
                 key={p.id}
                 src={p.images[3]?.src ?? p.cover}
-                alt={p.name}
-                className={i === active ? 'is-active' : ''}
+                alt={i === activeIndex ? p.name : ''}
+                className={i === activeIndex ? 'is-active' : ''}
               />
             ))}
           </div>
@@ -194,28 +211,47 @@ function Hero({ products }) {
           )}
 
           <div className="hero__seal">
-            <FullLogo width={170} alt="Steewheelz" fetchpriority="high" />
+            <FullLogo width={170} alt="Steewheelz" fetchPriority="high" />
           </div>
 
           <div className="hero__chip">
             <Hammer size={15} /> {c.chip}
           </div>
 
-          <div className="hero__dots" role="tablist" aria-label="Featured models">
-            {products.map((p, i) => (
+          {products.length > 1 && (
+            <div className="hero__dots" role="group" aria-label="Featured models">
               <button
-                key={p.id}
-                role="tab"
-                aria-selected={i === active}
-                aria-label={p.name}
-                className={i === active ? 'is-active' : ''}
-                onClick={() => setActive(i)}
-              />
-            ))}
-          </div>
+                type="button"
+                className="hero__rotation"
+                aria-label={playing ? 'Pause featured models' : 'Play featured models'}
+                onClick={() => setPlaying((value) => !value)}
+              >
+                {playing ? <Pause size={14} /> : <Play size={14} />}
+              </button>
+              {products.map((p, i) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={i === activeIndex}
+                  aria-label={p.name}
+                  className={i === activeIndex ? 'is-active' : ''}
+                  onClick={() => {
+                    setPlaying(false)
+                    setActive(i)
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <CraftRuler />
+      {isChristmasEdition && (
+        <button type="button" className="hero__snow-toggle" onClick={() => setSnowEnabled((enabled) => !enabled)}>
+          <Snowflake size={13} aria-hidden="true" />
+          {snowEnabled ? 'Hide snowfall' : 'Show snowfall'}
+        </button>
+      )}
     </section>
   )
 }
@@ -270,7 +306,7 @@ function Story({ images }) {
           {a && <img className="story__img story__img--a" src={a.images[0].src} alt={a.name} loading="lazy" />}
           {b && <img className="story__img story__img--b" src={(b.images[1] ?? b.images[0]).src} alt={b.name} loading="lazy" />}
           <div className="story__stamp">
-            <Emblem size={96} loading="lazy" />
+            <Emblem festive size={96} loading="lazy" />
           </div>
         </Reveal>
 

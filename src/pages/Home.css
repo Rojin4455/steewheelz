@@ -337,25 +337,35 @@
 
 .hero__dots {
   position: absolute;
-  right: 4%;
-  bottom: 4%;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  right: 4%;
+  bottom: calc(-1 * clamp(25px, 3vw, 40px));
 }
 
-.hero__dots button {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(22, 18, 13, 0.18);
-  transition: all 0.4s var(--ease);
-}
-
+.hero__dots button,
 .hero__dots button.is-active {
-  width: 30px;
-  background: var(--amber);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  background: transparent;
 }
 
+.hero__dots button:not(.hero__rotation)::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.5;
+  transition: width 0.3s var(--ease), opacity 0.3s;
+}
+
+.hero__dots button.is-active::before {
+  width: 17px;
+  opacity: 1;
+}
 
 @media (max-width: 960px) {
   .hero__inner {
@@ -383,7 +393,8 @@
     gap: 18px;
   }
   .hero__dots {
-    display: none;
+    bottom: -46px;
+    right: 0;
   }
 }
 
@@ -973,5 +984,14 @@
 @media (max-width: 520px) {
   .promises__grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero *,
+  .hero *::before,
+  .hero *::after {
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
   }
 }

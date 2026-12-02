@@ -1,0 +1,501 @@
+.christmas {
+  --ink: #12251e;
+  --ink-2: #1b3329;
+  --ink-3: #274437;
+  --text: #172c24;
+  --muted: #52645b;
+  --muted-2: #63756b;
+  --cream: #f8f6ef;
+  --cream-2: #eeede4;
+  --paper: #fffdf8;
+  --amber: #8b5a26;
+  --sun: #f2cc76;
+  --sun-2: #eab75e;
+  --honey: #f5e5c3;
+  --line: #142e231c;
+  --line-strong: #142e2333;
+  --grad-sun: linear-gradient(135deg, #f8e2a1, #efc56e 60%, #e6ad55);
+  --grad-ink: radial-gradient(ellipse at 84% 0%, #29483a, #162c23 52%, #0c1c16);
+  --shadow-sun: 0 12px 32px -15px #98632b85;
+  --cranberry: #8d3548;
+  --winter-light: #f5e9cd;
+
+  min-height: 100vh;
+  background: var(--cream);
+}
+
+.christmas .nav {
+  color: var(--ink);
+  background: var(--cream);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.christmas .nav--solid,
+.christmas .shop-bar {
+  background: #f8f6eff5;
+}
+
+.christmas .nav__link.active,
+.christmas .nav__link:hover,
+.christmas .link-underline:hover {
+  color: var(--cranberry);
+}
+
+.christmas .section {
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+.christmas :is(.section, .custom-hero, .shop-hero) h1,
+.christmas :is(.section, .custom__panel) h2 {
+  text-wrap: balance;
+}
+
+.christmas .intro {
+  /* same warm sunshine as the home hero */
+  background:
+    radial-gradient(ellipse 50% 55% at 50% 42%, #ffd65cb3, #ffe49a55 45%, transparent 72%),
+    radial-gradient(ellipse 55% 65% at 0% 0%, #ffe9a8b3, transparent 70%),
+    linear-gradient(160deg, #fff6dc 0%, #fffaee 40%, #fff3d0 75%, #ffecbd 100%);
+  color: var(--text);
+}
+
+.christmas .intro::before {
+  opacity: 0.04;
+}
+
+/* road rule in ink instead of cream */
+.christmas .intro__rule {
+  background:
+    linear-gradient(#12251e59, #12251e59) bottom / 100% 1.5px no-repeat,
+    repeating-linear-gradient(90deg, #12251e40 0 1.5px, transparent 1.5px 14px) bottom / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, #b07a2acc 0 1.5px, transparent 1.5px 70px) bottom / 100% 9px no-repeat;
+}
+
+.christmas .intro__burst {
+  border-color: #c48a2cb3;
+}
+
+/* die-cut sticker edge for the logo on the light intro */
+.christmas .intro__badge,
+.christmas .intro__word img {
+  filter: drop-shadow(0 0 0.6px #12251e8c) drop-shadow(0 0 1px #12251e33) drop-shadow(0 10px 18px #6b4a1a33);
+}
+
+/* Light hero in brand sunshine yellow */
+.christmas .hero {
+  background:
+    radial-gradient(ellipse 52% 62% at 72% 40%, #ffd65ccc, #ffe49a66 45%, transparent 72%),
+    radial-gradient(ellipse 55% 65% at 0% 0%, #ffe9a8b3, transparent 70%),
+    linear-gradient(160deg, #fff6dc 0%, #fffaee 40%, #fff3d0 75%, #ffecbd 100%);
+  color: var(--text);
+  border-bottom: 0;
+  padding-top: calc(var(--nav-h) + clamp(40px, 6vw, 88px));
+  padding-bottom: clamp(36px, 5vw, 72px);
+}
+
+/* soft snowdrift along the bottom edge */
+.christmas .hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: clamp(36px, 5vw, 70px);
+  background: var(--cream);
+  -webkit-mask: radial-gradient(60px 32px at 50% 100%, #000 98%, transparent) 0 100% / 120px 100% repeat-x,
+    linear-gradient(#000, #000) 0 100% / 100% 40% no-repeat;
+  mask: radial-gradient(60px 32px at 50% 100%, #000 98%, transparent) 0 100% / 120px 100% repeat-x,
+    linear-gradient(#000, #000) 0 100% / 100% 40% no-repeat;
+  opacity: 0.9;
+}
+
+.christmas .hero__glow {
+  display: none;
+}
+
+.christmas .hero__copy,
+.christmas .craft {
+  position: relative;
+}
+
+/* keep falling snow & ornaments behind the hero content */
+.christmas .hero__inner,
+.christmas .craft {
+  position: relative;
+  z-index: 1;
+}
+
+.christmas .hero__inner {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  gap: clamp(36px, 5vw, 80px);
+}
+
+.christmas .hero__eyebrow {
+  color: #8a4f00;
+  background: #fffdf8cc;
+  border-color: #c48a2c4d;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 8px 13px;
+}
+
+.christmas .hero__title {
+  color: var(--ink);
+  font-size: clamp(50px, 6.2vw, 90px);
+  text-wrap: balance;
+}
+
+.christmas .hero__title em {
+  /* deep gold so the italic reads on cream */
+  background-image: linear-gradient(110deg, #c48a2c, #9a6420 70%, #7f4f19);
+}
+
+.christmas .hero__lead,
+.christmas .hero__stats dd,
+.christmas .craft__items small,
+.christmas .craft__labels span {
+  color: var(--muted);
+}
+
+.christmas .hero__ctas .btn--ghost {
+  color: var(--ink);
+  background: #fffdf8b3;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.christmas .hero__ctas .btn--ghost:hover {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.christmas .hero__stats {
+  border-color: var(--line-strong);
+  margin-top: clamp(24px, 4vw, 44px);
+}
+
+.christmas .hero__stats dt,
+.christmas .craft__icon,
+.christmas .craft__labels em {
+  color: #9a6420;
+}
+
+.christmas .hero__sun {
+  background: var(--grad-sun);
+  box-shadow: 0 0 0 8px #f3cc7426, 0 30px 80px -14px #c9953f66;
+}
+
+.christmas .hero__orbit {
+  border-color: #b0782a40;
+  animation: none;
+}
+
+.christmas .hero__orbit--2 {
+  border-color: #b0782a1f;
+}
+
+.christmas .hero__orbit--2 span {
+  background: #ed9aa6;
+  box-shadow: 0 0 16px #ed9aa6aa;
+}
+
+.christmas .hero__frame {
+  background: radial-gradient(circle at 45% 30%, #fffaf0, #efe6d2);
+  box-shadow: 0 0 0 1px #fff0c7, 0 38px 64px -26px #4a3a1f66;
+}
+
+.christmas .hero__card-text small {
+  color: var(--cranberry);
+}
+
+.christmas .hero__chip {
+  background: #172d25;
+  animation: none;
+  box-shadow: 0 0 0 1px #f3dc9866, 0 5px 16px #08181038;
+}
+
+.christmas .hero__seal img {
+  animation: none;
+  filter: drop-shadow(0 0 0.6px #12251e99) drop-shadow(0 0 1px #12251e40) drop-shadow(0 12px 16px #44372540);
+}
+
+.christmas .hero__dots {
+  color: var(--ink);
+}
+
+.christmas .craft__items li {
+  border-color: var(--line);
+}
+
+.christmas .craft__items strong {
+  color: var(--ink);
+}
+
+.christmas .craft__icon {
+  background: linear-gradient(145deg, #fffdf8, #fff1c9);
+  box-shadow: inset 0 0 0 1px #c48a2c4d, 0 4px 12px -6px #8a4f0040;
+}
+
+.christmas .craft__ticks {
+  border-bottom-color: #12251e3d;
+  background:
+    linear-gradient(to right, #b07a2acc 1px, transparent 1px) left bottom / calc(100% / 6 - 0.17px) 18px repeat-x,
+    linear-gradient(to right, #12251e4d 1px, transparent 1px) left bottom / calc(100% / 36) 9px repeat-x,
+    linear-gradient(to right, #12251e24 1px, transparent 1px) left bottom / calc(100% / 72) 5px repeat-x;
+  box-shadow: inset -1px 0 0 #b07a2acc;
+}
+
+/* Die-cut sticker edge: the logo's white border needs a hairline outline on light surfaces */
+.christmas :is(.nav, .hero, .section, .nf, .shop-empty) :is(.brand-emblem, .brand-wordmark, .brand-full) {
+  filter: drop-shadow(0 0 0.6px #12251e8c) drop-shadow(0 0 1px #12251e33) drop-shadow(0 6px 12px #44372530);
+}
+
+.christmas :is(.footer, .spotlight, .about-hero) .eyebrow {
+  color: var(--sun);
+}
+
+.christmas .footer {
+  border-top: 1px solid #b8955a70;
+}
+
+.christmas .pcard__badge--new {
+  background: var(--cranberry);
+}
+
+.christmas .custom__panel,
+.christmas .shop-hero {
+  background: radial-gradient(ellipse at 85% 0%, #e7d4ab8c, transparent 64%), linear-gradient(140deg, #edf0e7, #f7f0e1);
+}
+
+.christmas .custom__panel {
+  border: 1px solid #25463822;
+}
+
+.winter-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.winter-light i {
+  position: absolute;
+  width: var(--flake-size);
+  height: var(--flake-size);
+  border-radius: 50%;
+  background: #fff7dd;
+  opacity: 0.46;
+  box-shadow: 0 0 8px #ffe5b188;
+}
+
+.winter-light i:nth-child(3n) {
+  opacity: 0.24;
+}
+
+.winter-light--drift {
+  animation: winter-drift 3s ease-out both;
+}
+
+@keyframes winter-drift {
+  from { transform: translate3d(-14px, -42px, 0); }
+  to { transform: translate3d(0, 18px, 0); }
+}
+
+.winter-light--snow i {
+  top: 0;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 0;
+  animation: snowfall var(--fall-duration) var(--fall-delay) linear infinite;
+}
+
+.winter-light--snow i::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: var(--flake-size);
+  border-radius: 50%;
+  background: #fff7e7;
+  box-shadow: 0 0 7px #fff2ca90;
+}
+
+/* on the light hero, white flakes need an outline + shadow to be seen */
+.christmas :is(.hero, .intro) .winter-light--snow i {
+  --flake-opacity: 0.95 !important;
+}
+
+.christmas :is(.hero, .intro) .winter-light--snow i::before {
+  width: calc(var(--flake-size) * 2 + 1px);
+  height: calc(var(--flake-size) * 2 + 1px);
+  background: radial-gradient(circle at 35% 35%, #ffffff 0 40%, #f3ead6 100%);
+  box-shadow: 0 0 0 1px #6b4a1a38, 0 2px 5px #6b4a1a33, 0 0 12px #ffffff;
+}
+
+/* Christmas-eve extras: snowflakes, stars, baubles, holly */
+.winter-fx {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: calc(var(--fx-size) * 1.4);
+  opacity: 0;
+  animation: snowfall-fx var(--fall-duration) var(--fall-delay) linear infinite;
+}
+
+.winter-fx span {
+  display: block;
+  width: calc(var(--fx-size) * 1.4);
+  height: calc(var(--fx-size) * 1.4);
+  margin-top: calc(-1.4 * var(--fx-size));
+  animation: fx-sway calc(var(--fall-duration) / 4) var(--fall-delay) ease-in-out infinite alternate;
+}
+
+.winter-fx svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px #6b4a1a40);
+}
+
+/* white snowflakes need a warm outline to show on the light hero */
+.winter-fx--flake svg {
+  filter: drop-shadow(0 0 0.8px #8a5a1acc) drop-shadow(0 0 2px #8a5a1a55) drop-shadow(0 2px 4px #6b4a1a33);
+}
+
+@keyframes snowfall-fx {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8%, 86% { opacity: 1; }
+  100% { transform: translate3d(var(--flake-drift), 100%, 0); opacity: 0; }
+}
+
+@keyframes fx-sway {
+  from { transform: translateX(-10px) rotate(0deg); }
+  to { transform: translateX(10px) rotate(var(--fx-spin)); }
+}
+
+.winter-light--snow[hidden] {
+  display: none;
+}
+
+@keyframes snowfall {
+  0% { transform: translate3d(0, -2%, 0); opacity: 0; }
+  12%, 82% { opacity: var(--flake-opacity); }
+  100% { transform: translate3d(var(--flake-drift), 100%, 0); opacity: 0; }
+}
+
+.hero__snow-toggle {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hero__snow-toggle:hover {
+  color: var(--ink);
+  background: #12251e0d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-light--snow,
+  .hero__snow-toggle {
+    display: none;
+  }
+}
+
+.christmas .intro__glow {
+  background: radial-gradient(closest-side, #ffffffb3, #ffd65c40 50%, transparent 80%);
+  animation-delay: 0.8s;
+}
+
+.christmas .intro__edition {
+  margin-top: 10px;
+  color: var(--cranberry);
+  font-size: clamp(10px, 2vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: intro-fade 0.5s 1.75s var(--ease) forwards;
+}
+
+.christmas .intro__emblem {
+  animation: intro-pop 0.65s 1.15s var(--ease) forwards;
+}
+
+.christmas .intro__word {
+  animation-delay: 1.5s;
+}
+
+.christmas .intro__word::after {
+  animation-delay: 2.1s;
+}
+
+.christmas .intro-car__trail {
+  background: linear-gradient(90deg, transparent, #d9a23ccc);
+}
+
+.christmas .intro-car__svg {
+  filter: drop-shadow(0 0 0.6px #12251e8c) drop-shadow(0 6px 8px #6b4a1a40);
+}
+
+.christmas .intro__skip {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  opacity: 1;
+  animation: none;
+}
+
+@media (hover: hover) {
+  .christmas .pcard:hover {
+    border-color: #8d354850;
+  }
+}
+
+@media (max-width: 960px) {
+  .christmas .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .christmas .hero__title {
+    font-size: clamp(43px, 11vw, 56px);
+  }
+
+  .christmas .hero__ctas {
+    margin-top: 24px;
+    gap: 10px;
+  }
+
+  .christmas .hero__ctas .btn {
+    min-height: 50px;
+    height: auto;
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  .christmas .craft {
+    margin-top: 76px;
+  }
+
+  .christmas .hero__seal {
+    min-width: 84px;
+  }
+}
+
+.christmas .intro__skip:hover {
+  color: var(--ink);
+  background: #fffdf8cc;
+  box-shadow: inset 0 0 0 1px var(--ink);
+}

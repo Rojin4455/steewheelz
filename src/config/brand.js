@@ -1,3 +1,5 @@
+import { isChristmasEdition } from './season'
+
 /**
  * Steewheelz brand assets — single source of truth.
  *
@@ -31,3 +33,14 @@ export const BRAND = {
     full: 1109 / 1028,
   },
 }
+
+export const CHRISTMAS_BRAND = {
+  emblem: '/brand/steewheelz-emblem-christmas.webp',
+  emblemSm: '/brand/steewheelz-emblem-christmas-160.webp',
+  wordmark: '/brand/steewheelz-wordmark-christmas.webp',
+  wordmarkSm: '/brand/steewheelz-wordmark-christmas-400.webp',
+  full: '/brand/steewheelz-logo-christmas.webp',
+  ratio: { emblem: 1232 / 1244, wordmark: 1597 / 420, full: 1308 / 1167 },
+}
+
+export const storefrontBrand = isChristmasEdition ? CHRISTMAS_BRAND : BRAND
