@@ -297,14 +297,19 @@ function CraftRuler() {
 
 function Story({ images }) {
   const c = useContent('home_story')
-  const a = images[3]
-  const b = images[6]
+  // Two distinct photos from whatever is in the catalogue — real photos first
+  // (placeholder art is a data: URI), spreading across products when possible.
+  const pool = images
+    .flatMap((p) => p.images.map((img, i) => ({ src: img.src, name: p.name, rank: i, real: !img.src.startsWith('data:') })))
+    .sort((x, y) => Number(y.real) - Number(x.real) || x.rank - y.rank)
+  const a = pool[0]
+  const b = pool.find((ph) => ph !== a && ph.name !== a?.name) ?? pool[1]
   return (
     <section className="section story">
       <div className="container story__inner">
         <Reveal className="story__media">
-          {a && <img className="story__img story__img--a" src={a.images[0].src} alt={a.name} loading="lazy" />}
-          {b && <img className="story__img story__img--b" src={(b.images[1] ?? b.images[0]).src} alt={b.name} loading="lazy" />}
+          {a && <img className="story__img story__img--a" src={a.src} alt={a.name} loading="lazy" />}
+          {b && <img className="story__img story__img--b" src={b.src} alt={b.name} loading="lazy" />}
           <div className="story__stamp">
             <Emblem festive size={96} loading="lazy" />
           </div>
